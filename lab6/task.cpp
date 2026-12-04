@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <format>
+#include <iostream>
 #include <print>
 #include <string>
 
@@ -37,9 +38,30 @@ class Product {
     string get_manufacturer() const { return manufacturer; }
 
     virtual string to_display_string() const;
+
+    static Product read_from(std::istream &in) {
+        price_t price;
+        string name;
+        long article;
+        string manufacturer;
+
+        std::print("Цена: ");
+        in >> price;
+
+        std::print("Наименование: ");
+        std::getline(in >> std::ws, name);
+
+        std::print("Артикул: ");
+        in >> article;
+
+        std::print("Производитель: ");
+        std::getline(in >> std::ws, manufacturer);
+
+        return Product(price, name, article, manufacturer);
+    }
 };
 
-template <>struct std::formatter<Product> {
+template <> struct std::formatter<Product> {
     constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
 
     auto format(const Product &c, std::format_context ctx) const {
@@ -54,9 +76,7 @@ template <>struct std::formatter<Product> {
     }
 };
 
-string Product::to_display_string() const{
-    return format( "{}", *this);
-}
+string Product::to_display_string() const { return format("{}", *this); }
 
 class Bicycle : public Product {
   private:
@@ -76,6 +96,15 @@ class Bicycle : public Product {
     )
         : Product(price, product_name, article_number, manufacturer),
           frame_size(frame_size), gear_count(gear_count),
+          suspension(suspension) {}
+
+    Bicycle(
+        Product product,
+        size_t frame_size,
+        size_t gear_count,
+        bool suspension
+    )
+        : Product(product), frame_size(frame_size), gear_count(gear_count),
           suspension(suspension) {}
 
     unsigned long get_frame_size() const { return frame_size; }
