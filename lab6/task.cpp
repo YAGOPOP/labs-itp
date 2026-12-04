@@ -126,6 +126,25 @@ class Bicycle : public Product {
                    hs
                );
     }
+
+    static Bicycle read_from(std::istream &in) {
+        Product product = Product::read_from(in);
+
+        size_t frame_size;
+        size_t gear_count;
+        bool suspension;
+
+        std::print("Размер рамы (мм): ");
+        in >> frame_size;
+
+        std::print("Количество передач: ");
+        in >> gear_count;
+
+        std::print("Есть подвеска (1/0): ");
+        in >> suspension;
+
+        return Bicycle(product, frame_size, gear_count, suspension);
+    }
 };
 
 class MountainBicycle : public Bicycle {
@@ -154,10 +173,23 @@ class MountainBicycle : public Bicycle {
           ),
           tire_width(tire_width) {}
 
+    MountainBicycle(Bicycle bicycle, unsigned long tire_width)
+        : Bicycle(bicycle), tire_width(tire_width) {}
+
     unsigned long get_tire_width() const { return tire_width; }
     string to_display_string() const override {
         return Bicycle::to_display_string() +
                format("\nШирина покрышки (мм): {}", tire_width);
+    }
+
+    static MountainBicycle read_from(std::istream &in) {
+        Bicycle bicycle = Bicycle::read_from(in);
+
+        unsigned long tire_width;
+        std::print("Ширина покрышек (мм): ");
+        in >> tire_width;
+
+        return MountainBicycle(bicycle, tire_width);
     }
 };
 
@@ -178,6 +210,9 @@ class Scooter : public Product {
         : Product(price, product_name, article_number, manufacturer),
           max_load(max_load), foldable(foldable) {}
 
+    Scooter(Product product, unsigned long max_load, bool foldable)
+        : Product(product), max_load(max_load), foldable(foldable) {}
+
     unsigned long get_max_load() { return max_load; }
     bool is_foldable() { return foldable; }
 
@@ -193,6 +228,21 @@ class Scooter : public Product {
                    max_load,
                    fld
                );
+    }
+
+    static Scooter read_from(std::istream &in) {
+        Product product = Product::read_from(in);
+
+        unsigned long max_load;
+        bool foldable;
+
+        std::cout << "Максимальная нагрузка (кг): ";
+        in >> max_load;
+
+        std::cout << "Складной (1/0): ";
+        in >> foldable;
+
+        return Scooter(product, max_load, foldable);
     }
 };
 
