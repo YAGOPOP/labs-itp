@@ -1,8 +1,12 @@
 #include <cstddef>
 #include <format>
+#include <iostream>
+#include <print>
 #include <string>
 
 using std::format;
+using std::print;
+using std::println;
 using std::string;
 
 // Организация, страховая компания, нефтегазовая компания, завод
@@ -96,7 +100,7 @@ class Factory : public Organization {
 
     string get_display_string() const override {
         return format(
-            "Нефтегазовая компания: {}"
+            "Завод: {}"
             "\n"
             "Сотрудников: {}"
             "\n"
@@ -109,4 +113,48 @@ class Factory : public Organization {
     }
 };
 
-int main() {}
+void show(const Organization &org) { println("{}", org.get_display_string()); }
+
+int main() {
+    string insurance_name, oil_name, factory_name;
+
+    size_t insurance_staff, clients;
+    size_t oil_staff, stations;
+    size_t factory_staff, machines;
+
+    println("Страховая компания:");
+    print("    Название: ");
+    std::getline(std::cin >> std::ws, insurance_name);
+    print("    Количество сотрудников: ");
+    std::cin >> insurance_staff;
+    print("    Количество клиентов: ");
+    std::cin >> clients;
+
+    println("Нефтегазовая компания:");
+    print("    Название: ");
+    std::getline(std::cin >> std::ws, oil_name);
+    print("    Количество сотрудников: ");
+    std::cin >> oil_staff;
+    print("    Количество заправочных станций: ");
+    std::cin >> stations;
+
+    println("Завод:");
+    print("    Название: ");
+    std::getline(std::cin >> std::ws, factory_name);
+    print("    Количество сотрудников: ");
+    std::cin >> factory_staff;
+    print("    Количество токарных станков: ");
+    std::cin >> machines;
+
+    InsuranceCompany insurance(insurance_name, insurance_staff, clients);
+
+    OilGasCompany oil(oil_name, oil_staff, stations);
+
+    Factory factory(factory_name, factory_staff, machines);
+
+    std::cout << "\n=== Информация об организациях ===\n";
+
+    show(insurance);
+    show(oil);
+    show(factory);
+}
