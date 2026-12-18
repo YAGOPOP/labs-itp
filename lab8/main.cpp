@@ -133,6 +133,30 @@ template <typename T> class BinaryTreeNode {
                 right_child->is_bst_core(&value, max_value));
     }
 
+    static std::unique_ptr<BinaryTreeNode<T>> build_ideal_core(
+        const vector<T> &values,
+        size_t begin,
+        size_t end,
+        BinaryTreeNode<T> *parent
+    ) {
+        if (begin >= end) {
+            return nullptr;
+        }
+
+        size_t middle = begin + (end - begin) / 2;
+
+        auto node = std::unique_ptr<BinaryTreeNode<T>>(
+            new BinaryTreeNode<T>(values[middle], parent)
+        );
+
+        node->left_child = build_ideal_core(values, begin, middle, node.get());
+
+        node->right_child =
+            build_ideal_core(values, middle + 1, end, node.get());
+
+        return node;
+    }
+
   public:
     explicit BinaryTreeNode(T value) : value(value) {}
 
@@ -370,7 +394,47 @@ template <typename T> class BinaryTreeNode {
 
         return max_count;
     }
+
+    static std::unique_ptr<BinaryTreeNode<T>> from_sorted_values(
+        const vector<T> &values
+    ) {
+        return build_ideal_core(values, 0, values.size(), nullptr);
+    }
 };
+
+void task_13(const BinaryTreeNode<int> &bin_tree) {
+    vector<int> negative_values;
+    vector<int> nonnegative_values;
+
+    for (int value : bin_tree.inorder()) {
+        if (value < 0) {
+            negative_values.push_back(value);
+        } else {
+            nonnegative_values.push_back(value);
+        }
+    }
+
+    auto negative_tree =
+        BinaryTreeNode<int>::from_sorted_values(negative_values);
+
+    auto nonnegative_tree =
+        BinaryTreeNode<int>::from_sorted_values(nonnegative_values);
+
+    println("13.1. Дерево отрицательных элементов:");
+    if (negative_tree) {
+        negative_tree->print_tree();
+    } else {
+        println("    Дерево пустое");
+    }
+
+    // Выводим неотрицательное дерево
+    println("\n 13.2. Дерево неотрицательных элементов:");
+    if (nonnegative_tree) {
+        nonnegative_tree->print_tree();
+    } else {
+        println("    Дерево пустое");
+    }
+}
 
 int main() {
     // построение бинарного дерева
@@ -423,4 +487,6 @@ int main() {
     println("10. Является симметричным: {}", bin_tree.is_symmetric());
     println("11. Является деревом поиска: {}", bin_tree.is_bst());
     println("12. Листья в порядке возрастания: {}", bin_tree.get_leaf_values());
+    task_13(bin_tree);
+
 }
