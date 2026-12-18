@@ -26,8 +26,10 @@ template <typename T> class BinaryTreeNode {
     BinaryTreeNode<T>(T value, BinaryTreeNode<T> *parent)
         : value(value), parent(parent) {}
 
-    static void append_preorder(BinaryTreeNode<T> const *node,
-                                vector<T> &values) {
+    static void append_preorder(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
         if (node == nullptr) {
             return;
         }
@@ -37,8 +39,10 @@ template <typename T> class BinaryTreeNode {
         append_preorder(node->right_child.get(), values);
     }
 
-    static void append_inorder(BinaryTreeNode<T> const *node,
-                               vector<T> &values) {
+    static void append_inorder(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
         if (node == nullptr) {
             return;
         }
@@ -48,8 +52,10 @@ template <typename T> class BinaryTreeNode {
         append_inorder(node->right_child.get(), values);
     }
 
-    static void append_postorder(BinaryTreeNode<T> const *node,
-                                 vector<T> &values) {
+    static void append_postorder(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
         if (node == nullptr) {
             return;
         }
@@ -59,8 +65,10 @@ template <typename T> class BinaryTreeNode {
         values.push_back(node->value);
     }
 
-    static void append_leaves(BinaryTreeNode<T> const *node,
-                              vector<T> &values) {
+    static void append_leaves(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
         if (node == nullptr) {
             return;
         }
@@ -74,8 +82,10 @@ template <typename T> class BinaryTreeNode {
         append_leaves(node->right_child.get(), values);
     }
 
-    static bool are_mirrors(BinaryTreeNode<T> const *left,
-                            BinaryTreeNode<T> const *right) {
+    static bool are_mirrors(
+        BinaryTreeNode<T> const *left,
+        BinaryTreeNode<T> const *right
+    ) {
         if (left == nullptr || right == nullptr) {
             return left == right;
         }
@@ -125,8 +135,10 @@ template <typename T> class BinaryTreeNode {
     }
 
     size_t height() const {
-        return 1 + std::max(left_child ? left_child->height() : 0,
-                            right_child ? right_child->height() : 0);
+        return 1 + std::max(
+                       left_child ? left_child->height() : 0,
+                       right_child ? right_child->height() : 0
+                   );
     }
 
     size_t count_leaves() const {
@@ -144,14 +156,19 @@ template <typename T> class BinaryTreeNode {
                (right_child ? right_child->count_value(target) : 0);
     }
 
-    T sum() const requires std::is_arithmetic_v<T> {
+    T sum() const
+        requires std::is_arithmetic_v<T>
+    {
         return value + (left_child ? left_child->sum() : T{}) +
                (right_child ? right_child->sum() : T{});
     }
 
-    T product_of_multiples_of_3() const requires std::is_integral_v<T> {
-        T product = (left_child ? left_child->product_of_multiples_of_3() : T{1}) *
-                    (right_child ? right_child->product_of_multiples_of_3() : T{1});
+    T product_of_multiples_of_3() const
+        requires std::is_integral_v<T>
+    {
+        T product =
+            (left_child ? left_child->product_of_multiples_of_3() : T{1}) *
+            (right_child ? right_child->product_of_multiples_of_3() : T{1});
 
         return value % 3 == 0 ? value * product : product;
     }
@@ -195,8 +212,11 @@ template <typename T> class BinaryTreeNode {
     }
 
     bool is_bst() const {
-        auto check = [](auto &&self, BinaryTreeNode<T> const *node,
-                        T const *lower, bool lower_inclusive, T const *upper,
+        auto check = [](auto &&self,
+                        BinaryTreeNode<T> const *node,
+                        T const *lower,
+                        bool lower_inclusive,
+                        T const *upper,
                         bool upper_inclusive) -> bool {
             if (node == nullptr) {
                 return true;
@@ -214,10 +234,22 @@ template <typename T> class BinaryTreeNode {
                 return false;
             }
 
-            return self(self, node->left_child.get(), lower, lower_inclusive,
-                        &node->value, true) &&
-                   self(self, node->right_child.get(), &node->value, false,
-                        upper, upper_inclusive);
+            return self(
+                       self,
+                       node->left_child.get(),
+                       lower,
+                       lower_inclusive,
+                       &node->value,
+                       true
+                   ) &&
+                   self(
+                       self,
+                       node->right_child.get(),
+                       &node->value,
+                       false,
+                       upper,
+                       upper_inclusive
+                   );
         };
 
         return check(check, this, nullptr, false, nullptr, false);
@@ -285,7 +317,8 @@ template <typename T> class BinaryTreeNode {
     }
 
     T sum_at_odd_levels(size_t level = 1) const
-        requires std::is_arithmetic_v<T> {
+        requires std::is_arithmetic_v<T>
+    {
         return (level % 2 == 1 ? value : T{}) +
                (left_child ? left_child->sum_at_odd_levels(level + 1) : T{}) +
                (right_child ? right_child->sum_at_odd_levels(level + 1) : T{});
