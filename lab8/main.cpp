@@ -4,9 +4,16 @@
 #include <print>
 #include <queue>
 #include <random>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
+using std::print;
 using std::println;
+using std::string;
+using std::unordered_map;
+using std::unordered_set;
 using std::vector;
 
 constexpr size_t NODE_AMOUNT = 35;
@@ -92,6 +99,23 @@ template <typename T> class BinaryTreeNode {
         return left->value == right->value &&
                are_mirrors(left->left_child.get(), right->right_child.get()) &&
                are_mirrors(left->right_child.get(), right->left_child.get());
+    }
+
+    bool has_duplicates_core(std::unordered_set<T> &values) const {
+        if (!values.insert(value).second) {
+            return true;
+        }
+
+        if (left_child != nullptr && left_child->has_duplicates_core(values)) {
+            return true;
+        }
+
+        if (right_child != nullptr &&
+            right_child->has_duplicates_core(values)) {
+            return true;
+        }
+
+        return false;
     }
 
   public:
@@ -180,25 +204,6 @@ template <typename T> class BinaryTreeNode {
         }
 
         return *maximum;
-    }
-
-    size_t max_frequency() const {
-        vector<T> values = preorder();
-        std::sort(values.begin(), values.end());
-
-        size_t maximum = 0;
-        size_t current_frequency = 0;
-
-        for (size_t i = 0; i < values.size(); ++i) {
-            if (i == 0 || !(values[i] == values[i - 1])) {
-                current_frequency = 1;
-            } else {
-                ++current_frequency;
-            }
-
-            maximum = std::max(maximum, current_frequency);
-        }
-        return maximum;
     }
 
     bool is_symmetric() const {
@@ -349,12 +354,12 @@ template <typename T> class BinaryTreeNode {
         }
 
         if (left_child) {
-            auto left_result = left_child->left_ne_right();
+            auto left_result = left_child->height_left_ne_right();
             result.insert(result.end(), left_result.begin(), left_result.end());
         }
 
         if (right_child) {
-            auto right_result = right_child->left_ne_right();
+            auto right_result = right_child->height_left_ne_right();
             result.insert(
                 result.end(), right_result.begin(), right_result.end()
             );
@@ -367,11 +372,29 @@ template <typename T> class BinaryTreeNode {
             right_child->print_tree(depth + 1);
         }
 
-        std::println("{}{}", std::string(depth * 4, ' '), value);
+        println("{}{}", string(depth * 4, ' '), value);
 
         if (left_child != nullptr) {
             left_child->print_tree(depth + 1);
         }
+    }
+
+    bool has_duplicates() const {
+        unordered_set<T> values;
+        return has_duplicates_core(values);
+    }
+
+    size_t max_frequency() const {
+        unordered_map<T, size_t> frequencies;
+        size_t max_count = 0;
+
+        for (const T &current : preorder()) {
+            frequencies[current] += 1;
+            size_t count = frequencies[current];
+            max_count = std::max(max_count, count);
+        }
+
+        return max_count;
     }
 };
 
@@ -390,6 +413,7 @@ int main() {
         "\n"
     );
     bin_tree.print_tree();
+    println();
 
     println("2. Сумма элементов: {}", bin_tree.sum());
     println(
@@ -406,4 +430,22 @@ int main() {
         "не равна высоте правого поддерева: {}",
         bin_tree.height_left_ne_right()
     );
+    println(
+        "6. Количество вхождений элемента {}: {}",
+        X_VALUE,
+        bin_tree.count_value(X_VALUE)
+    );
+    auto mv = bin_tree.max_value();
+    println("7.1. Максимальный элемент: {}", mv);
+    println(
+        "7.2. Количество повторений максимального элемента: {}",
+        bin_tree.count_value(mv)
+    );
+    println("8. Есть дубли: {}", bin_tree.has_duplicates());
+    println(
+        "9. Максимальное количество одинаковых элементов: {}",
+        bin_tree.max_frequency()
+    );
+    println("10. Является симметричным: {}", bin_tree.is_symmetric());
+    println("11. Является деревом поиска: {}", bin_tree.is_bst());
 }
