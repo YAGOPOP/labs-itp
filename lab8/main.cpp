@@ -4,7 +4,6 @@
 #include <print>
 #include <queue>
 #include <random>
-#include <type_traits>
 #include <vector>
 
 using std::println;
@@ -156,16 +155,12 @@ template <typename T> class BinaryTreeNode {
                (right_child ? right_child->count_value(target) : 0);
     }
 
-    T sum() const
-        requires std::is_arithmetic_v<T>
-    {
+    T sum() const {
         return value + (left_child ? left_child->sum() : T{}) +
                (right_child ? right_child->sum() : T{});
     }
 
-    T product_of_multiples_of_3() const
-        requires std::is_integral_v<T>
-    {
+    T product_of_multiples_of_3() const {
         T product =
             (left_child ? left_child->product_of_multiples_of_3() : T{1}) *
             (right_child ? right_child->product_of_multiples_of_3() : T{1});
@@ -316,9 +311,7 @@ template <typename T> class BinaryTreeNode {
         return maximums;
     }
 
-    T sum_at_odd_levels(size_t level = 1) const
-        requires std::is_arithmetic_v<T>
-    {
+    T sum_at_odd_levels(size_t level = 1) const {
         return (level % 2 == 1 ? value : T{}) +
                (left_child ? left_child->sum_at_odd_levels(level + 1) : T{}) +
                (right_child ? right_child->sum_at_odd_levels(level + 1) : T{});
