@@ -157,6 +157,64 @@ template <typename T> class BinaryTreeNode {
         return node;
     }
 
+    /// собирает все листья дерева в вектор указателей
+    static void append_leaf_nodes(
+        BinaryTreeNode<T> const *node,
+        vector<BinaryTreeNode<T> const *> &leaves
+    ) {
+        if (node == nullptr) {
+            return;
+        }
+
+        if (node->is_leaf()) {
+            leaves.push_back(node);
+            return;
+        }
+
+        append_leaf_nodes(node->left_child.get(), leaves);
+        append_leaf_nodes(node->right_child.get(), leaves);
+    }
+
+    static vector<T> path_between_leaves(
+        BinaryTreeNode<T> const *leaf_a,
+        BinaryTreeNode<T> const *leaf_b,
+        size_t &length
+    ) {
+        vector<BinaryTreeNode<T> const *> path_a;
+        vector<BinaryTreeNode<T> const *> path_b;
+
+        for (auto node = leaf_a; node != nullptr; node = node->parent) {
+            path_a.push_back(node);
+        }
+
+        for (auto node = leaf_b; node != nullptr; node = node->parent) {
+            path_b.push_back(node);
+        }
+
+        size_t i = path_a.size();
+        size_t j = path_b.size();
+
+        while (i > 0 && j > 0 && path_a[i - 1] == path_b[j - 1]) {
+            --i;
+            --j;
+        }
+
+        length = i + j;
+
+        vector<T> result;
+        result.reserve(length + 1);
+
+        for (size_t k = 0; k <= i; ++k) {
+            result.push_back(path_a[k]->value);
+        }
+
+        for (size_t k = j; k > 0; --k) {
+            result.push_back(path_b[k - 1]->value);
+        }
+
+        return result;
+    }
+
   public:
     explicit BinaryTreeNode(T value) : value(value) {}
 
@@ -438,6 +496,92 @@ template <typename T> class BinaryTreeNode {
 
         return result;
     }
+
+    vector<std::pair<size_t, size_t>> level_node_counts() const {
+        vector<std::pair<size_t, size_t>> counts;
+        std::queue<BinaryTreeNode<T> const *> nodes;
+        nodes.push(this);
+
+        while (!nodes.empty()) {
+            size_t level_size = nodes.size();
+            size_t internal_count = 0;
+            size_t leaf_count = 0;
+
+            for (size_t i = 0; i < level_size; ++i) {
+                auto node = nodes.front();
+                nodes.pop();
+
+                if (node->is_leaf()) {
+                    ++leaf_count;
+                } else {
+                    ++internal_count;
+                }
+
+                if (node->left_child != nullptr) {
+                    nodes.push(node->left_child.get());
+                }
+
+                if (node->right_child != nullptr) {
+                    nodes.push(node->right_child.get());
+                }
+            }
+
+            counts.emplace_back(internal_count, leaf_count);
+        }
+        return counts;
+    }
+
+    struct LeafPaths {
+        vector<vector<T>> minimum_paths;
+        vector<vector<T>> maximum_paths;
+
+        size_t min_length = 0;
+        size_t max_length = 0;
+    };
+
+    LeafPaths min_max_paths_between_leaves() const {
+        LeafPaths result;
+
+        vector<BinaryTreeNode<T> const *> leaves;
+        append_leaf_nodes(this, leaves);
+
+        if (leaves.size() < 2) {
+            return result;
+        }
+
+        bool has_paths = false;
+
+        for (size_t i = 0; i < leaves.size(); ++i) {
+            for (size_t j = i + 1; j < leaves.size(); ++j) {
+                size_t length = 0;
+
+                vector<T> path =
+                    path_between_leaves(leaves[i], leaves[j], length);
+
+                // минимальный путь
+                if (!has_paths || length < result.min_length) {
+                    result.min_length = length;
+                    result.minimum_paths.clear();
+                    result.minimum_paths.push_back(path);
+                } else if (length == result.min_length) {
+                    result.minimum_paths.push_back(path);
+                }
+
+                // максимальный путь
+                if (!has_paths || length > result.max_length) {
+                    result.max_length = length;
+                    result.maximum_paths.clear();
+                    result.maximum_paths.push_back(path);
+                } else if (length == result.max_length) {
+                    result.maximum_paths.push_back(path);
+                }
+
+                has_paths = true;
+            }
+        }
+
+        return result;
+    }
 };
 
 void task_13(const BinaryTreeNode<int> &bin_tree) {
@@ -465,7 +609,6 @@ void task_13(const BinaryTreeNode<int> &bin_tree) {
         println("    Дерево пустое");
     }
 
-    // Выводим неотрицательное дерево
     println("\n 13.2. Дерево неотрицательных элементов:");
     if (nonnegative_tree) {
         nonnegative_tree->print_tree();
@@ -542,6 +685,40 @@ void task_14(BinaryTreeNode<int> const &bin_tree) {
     }
 }
 
+void print_leaf_paths(vector<vector<int>> const &paths) {
+    for (auto const &path : paths) {
+        print("    ");
+        for (size_t i = 0; i < path.size(); ++i) {
+            if (i != 0) {
+                print(" -> ");
+            }
+
+            print("{}", path[i]);
+        }
+
+        println();
+    }
+}
+
+void task_19(BinaryTreeNode<int> const &bin_tree) {
+    auto result = bin_tree.min_max_paths_between_leaves();
+
+    if (result.minimum_paths.empty()) {
+        println("19. Недостаточно листьев для построения пути между ними.");
+        return;
+    }
+
+    println("19.1. Минимальная длина пути: {} ребер", result.min_length);
+
+    println("    Минимальные пути:");
+    print_leaf_paths(result.minimum_paths);
+
+    println("19.2. Максимальная длина пути: {} ребер", result.max_length);
+
+    println("    Максимальные пути:");
+    print_leaf_paths(result.maximum_paths);
+}
+
 int main() {
     // построение бинарного дерева
     std::random_device rd;
@@ -606,5 +783,20 @@ int main() {
         println("    Уровень {}: {}", i + 1, maximums[i]);
     }
 
+    auto level_counts = bin_tree.level_node_counts();
+    println("17. Количество внутренних вершин и листьев:");
+    for (size_t i = 0; i < level_counts.size(); ++i) {
+        println(
+            "    Уровень {}: внутренних вершин — {}, листьев — {}",
+            i + 1,
+            level_counts[i].first,
+            level_counts[i].second
+        );
+    }
 
+    println(
+        "18. Cуммы элементов всех нечетных уровней: {}",
+        bin_tree.sum_at_odd_levels()
+    );
+    task_19(bin_tree);
 }
