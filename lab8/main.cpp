@@ -400,6 +400,44 @@ template <typename T> class BinaryTreeNode {
     ) {
         return build_ideal_core(values, 0, values.size(), nullptr);
     }
+
+    size_t last_level_with_positive() const {
+        std::queue<BinaryTreeNode<T> const *> nodes;
+        nodes.push(this);
+
+        size_t level = 1;
+        size_t result = 0;
+
+        while (!nodes.empty()) {
+            size_t level_size = nodes.size();
+            bool has_positive = false;
+
+            for (size_t i = 0; i < level_size; ++i) {
+                auto node = nodes.front();
+                nodes.pop();
+
+                if (node->value > 0) {
+                    has_positive = true;
+                }
+
+                if (node->left_child != nullptr) {
+                    nodes.push(node->left_child.get());
+                }
+
+                if (node->right_child != nullptr) {
+                    nodes.push(node->right_child.get());
+                }
+            }
+
+            if (has_positive) {
+                result = level;
+            }
+
+            ++level;
+        }
+
+        return result;
+    }
 };
 
 void task_13(const BinaryTreeNode<int> &bin_tree) {
@@ -435,7 +473,6 @@ void task_13(const BinaryTreeNode<int> &bin_tree) {
         println("    Дерево пустое");
     }
 }
-
 
 void find_min_paths(
     BinaryTreeNode<int> const *node,
@@ -489,14 +526,7 @@ void task_14(BinaryTreeNode<int> const &bin_tree) {
     long long min_sum = 0;
     bool has_min = false;
 
-    find_min_paths(
-        &bin_tree,
-        0,
-        current_path,
-        min_sum,
-        has_min,
-        min_paths
-    );
+    find_min_paths(&bin_tree, 0, current_path, min_sum, has_min, min_paths);
 
     println("14. Минимальная сумма пути: {}", min_sum);
     println("Пути с минимальной суммой:");
@@ -565,5 +595,16 @@ int main() {
     println("12. Листья в порядке возрастания: {}", bin_tree.get_leaf_values());
     task_13(bin_tree);
     task_14(bin_tree);
+    println(
+        "15. Последний уровень с положительными элементами: {}",
+        bin_tree.last_level_with_positive()
+    );
+
+    auto maximums = bin_tree.level_maximums();
+    println("16. Максимальные элементы:");
+    for (size_t i = 0; i < maximums.size(); ++i) {
+        println("    Уровень {}: {}", i + 1, maximums[i]);
+    }
+
 
 }
