@@ -436,6 +436,82 @@ void task_13(const BinaryTreeNode<int> &bin_tree) {
     }
 }
 
+
+void find_min_paths(
+    BinaryTreeNode<int> const *node,
+    long long current_sum,
+    vector<int> &current_path,
+    long long &min_sum,
+    bool &has_min,
+    vector<vector<int>> &min_paths
+) {
+    if (node == nullptr) {
+        return;
+    }
+
+    current_sum += node->get_value();
+    current_path.push_back(node->get_value());
+
+    if (node->is_leaf()) {
+        if (!has_min || current_sum < min_sum) {
+            min_sum = current_sum;
+            has_min = true;
+            min_paths.clear();
+            min_paths.push_back(current_path);
+        } else if (current_sum == min_sum) {
+            min_paths.push_back(current_path);
+        }
+    } else {
+        find_min_paths(
+            node->get_left_child(),
+            current_sum,
+            current_path,
+            min_sum,
+            has_min,
+            min_paths
+        );
+        find_min_paths(
+            node->get_right_child(),
+            current_sum,
+            current_path,
+            min_sum,
+            has_min,
+            min_paths
+        );
+    }
+
+    current_path.pop_back();
+}
+
+void task_14(BinaryTreeNode<int> const &bin_tree) {
+    vector<int> current_path;
+    vector<vector<int>> min_paths;
+    long long min_sum = 0;
+    bool has_min = false;
+
+    find_min_paths(
+        &bin_tree,
+        0,
+        current_path,
+        min_sum,
+        has_min,
+        min_paths
+    );
+
+    println("14. Минимальная сумма пути: {}", min_sum);
+    println("Пути с минимальной суммой:");
+
+    for (auto const &path : min_paths) {
+        for (size_t i = 0; i < path.size(); ++i) {
+            if (i != 0) {
+                print(" -> ");
+            }
+            print("{}", path[i]);
+        }
+        println();
+    }
+}
+
 int main() {
     // построение бинарного дерева
     std::random_device rd;
@@ -488,5 +564,6 @@ int main() {
     println("11. Является деревом поиска: {}", bin_tree.is_bst());
     println("12. Листья в порядке возрастания: {}", bin_tree.get_leaf_values());
     task_13(bin_tree);
+    task_14(bin_tree);
 
 }
