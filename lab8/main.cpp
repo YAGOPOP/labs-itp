@@ -198,7 +198,6 @@ template <typename T> class BinaryTreeNode {
 
             maximum = std::max(maximum, current_frequency);
         }
-
         return maximum;
     }
 
@@ -246,7 +245,6 @@ template <typename T> class BinaryTreeNode {
                        upper_inclusive
                    );
         };
-
         return check(check, this, nullptr, false, nullptr, false);
     }
 
@@ -307,7 +305,6 @@ template <typename T> class BinaryTreeNode {
 
             maximums.push_back(maximum);
         }
-
         return maximums;
     }
 
@@ -324,6 +321,30 @@ template <typename T> class BinaryTreeNode {
         size_t right_count = right_child ? right_child->count_nodes() : 0;
 
         if (left_count != right_count) {
+            result.push_back(value);
+        }
+
+        if (left_child) {
+            auto left_result = left_child->left_ne_right();
+            result.insert(result.end(), left_result.begin(), left_result.end());
+        }
+
+        if (right_child) {
+            auto right_result = right_child->left_ne_right();
+            result.insert(
+                result.end(), right_result.begin(), right_result.end()
+            );
+        }
+        return result;
+    }
+
+    std::vector<T> height_left_ne_right() const {
+        std::vector<T> result;
+
+        size_t left_height = left_child ? left_child->height() : 0;
+        size_t right_height = right_child ? right_child->height() : 0;
+
+        if (left_height != right_height) {
             result.push_back(value);
         }
 
@@ -366,5 +387,9 @@ int main() {
         "не равно количеству потомков в правом поддереве: {}",
         bin_tree.left_ne_right()
     );
-    println("5. Сумма элементов: {}", bin_tree.sum());
+    println(
+        "5. Вершины, для которых высота левого поддерева "
+        "не равна высоте правого поддерева: {}",
+        bin_tree.height_left_ne_right()
+    );
 }
