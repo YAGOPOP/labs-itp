@@ -162,8 +162,8 @@ template <typename T> class BinaryTreeNode {
 
     T product_of_multiples_of_3() const {
         T product =
-            (left_child ? left_child->product_of_multiples_of_3() : T{1}) *
-            (right_child ? right_child->product_of_multiples_of_3() : T{1});
+            (left_child ? left_child->product_of_multiples_of_3() : 1) *
+            (right_child ? right_child->product_of_multiples_of_3() : 1);
 
         return value % 3 == 0 ? value * product : product;
     }
@@ -319,13 +319,19 @@ template <typename T> class BinaryTreeNode {
 };
 
 int main() {
+    // построение бинарного дерева
     std::random_device rd;
     std::uniform_int_distribution<int> dist(FLOOR, CEILING);
 
-    BinaryTreeNode<int> root(dist(rd));
+    BinaryTreeNode<int> bin_tree(dist(rd));
     for (size_t i = 0; i < NODE_AMOUNT - 1; i++) {
-        root.insert(dist(rd));
+        bin_tree.insert(dist(rd));
     }
+    // построение бинарного дерева
+    println("1. Построено бинарное дерево. Симметричный обход: {}", bin_tree.inorder());
+    println("2. Сумма элементов: {}", bin_tree.sum());
+    println("3. Произведение эл-тов, кратных 3: {}", bin_tree.product_of_multiples_of_3());
+    // println("3. Вершины, у которых количество потомков в левом поддереве не равно количеству потомков в правом поддереве: {}", bin_tree());
 
-    println("{}", root.inorder());
+
 }
