@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <iostream>
+#include <memory>
 #include <print>
 #include <random>
 #include <vector>
@@ -17,8 +18,9 @@ template <typename T> class BTreeNode {
   private:
     T value;
     BTreeNode<T> *parent = nullptr;
-    BTreeNode<T> *left_child = nullptr;
-    BTreeNode<T> *right_child = nullptr;
+
+    std::unique_ptr<BTreeNode<T>> left_child;
+    std::unique_ptr<BTreeNode<T>> right_child;
 
     BTreeNode<T>(T value, BTreeNode<T> *parent)
         : value(value), parent(parent) {}
@@ -26,11 +28,16 @@ template <typename T> class BTreeNode {
   public:
     BTreeNode<T>(T value) : value(value) {}
 
+    BTreeNode(BTreeNode const &) = delete;
+    BTreeNode &operator=(BTreeNode const &) = delete;
+    BTreeNode(BTreeNode &&) = delete;
+    BTreeNode &operator=(BTreeNode &&) = delete;
+
     T const &get_value() const { return value; }
 
     BTreeNode<T> *get_parent() const { return parent; }
-    BTreeNode<T> *get_left_child() const { return left_child; }
-    BTreeNode<T> *get_right_child() const { return right_child; }
+    BTreeNode<T> *get_left_child() const { return left_child.get(); }
+    BTreeNode<T> *get_right_child() const { return right_child.get(); }
 
     bool is_leaf() const {
         return left_child == nullptr && right_child == nullptr;
@@ -41,25 +48,25 @@ template <typename T> class BTreeNode {
             if (left_child != nullptr) {
                 return left_child->insert(new_value);
             } else {
-                left_child = new BTreeNode<T>(new_value, this);
+                left_child.reset(new BTreeNode<T>(new_value, this));
             }
         } else {
             if (right_child != nullptr) {
                 return right_child->insert(new_value);
             } else {
-                right_child = new BTreeNode<T>(new_value, this);
+                right_child.reset(new BTreeNode<T>(new_value, this));
             }
         }
     }
 
-    vector<T> get_sorted_values() {
+    vector<T> get_sorted_values() const {
         vector<T> buf;
 
-        BTreeNode<T> *current = this;
-        BTreeNode<T> *prev = nullptr;
+        BTreeNode<T> const *current = this;
+        BTreeNode<T> const *prev = nullptr;
 
         while (current != nullptr) {
-            BTreeNode<T> *next;
+            BTreeNode<T> const *next;
 
             if (prev == current->get_parent()) {
                 if (current->get_left_child() != nullptr) {
@@ -94,7 +101,7 @@ template <typename T> class BTreeNode {
 
 template <typename T> class BTree {
   private:
-    BTreeNode<T> *root;
+    std::unique_ptr<BTreeNode<T>> root;
 
   public:
 };
