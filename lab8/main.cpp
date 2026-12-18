@@ -1,13 +1,13 @@
+#include <algorithm>
 #include <cstddef>
-#include <iostream>
 #include <memory>
 #include <print>
+#include <queue>
 #include <random>
 #include <vector>
 
 using std::println;
 using std::vector;
-// using std::print;
 
 constexpr size_t NODE_AMOUNT = 35;
 constexpr int FLOOR = -15;
@@ -25,8 +25,77 @@ template <typename T> class BinaryTreeNode {
     BinaryTreeNode<T>(T value, BinaryTreeNode<T> *parent)
         : value(value), parent(parent) {}
 
+    static void append_preorder(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
+        if (node == nullptr) {
+            return;
+        }
+
+        values.push_back(node->value);
+        append_preorder(node->left_child.get(), values);
+        append_preorder(node->right_child.get(), values);
+    }
+
+    static void append_inorder(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
+        if (node == nullptr) {
+            return;
+        }
+
+        append_inorder(node->left_child.get(), values);
+        values.push_back(node->value);
+        append_inorder(node->right_child.get(), values);
+    }
+
+    static void append_postorder(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
+        if (node == nullptr) {
+            return;
+        }
+
+        append_postorder(node->left_child.get(), values);
+        append_postorder(node->right_child.get(), values);
+        values.push_back(node->value);
+    }
+
+    static void append_leaves(
+        BinaryTreeNode<T> const *node,
+        vector<T> &values
+    ) {
+        if (node == nullptr) {
+            return;
+        }
+
+        if (node->is_leaf()) {
+            values.push_back(node->value);
+            return;
+        }
+
+        append_leaves(node->left_child.get(), values);
+        append_leaves(node->right_child.get(), values);
+    }
+
+    static bool are_mirrors(
+        BinaryTreeNode<T> const *left,
+        BinaryTreeNode<T> const *right
+    ) {
+        if (left == nullptr || right == nullptr) {
+            return left == right;
+        }
+
+        return left->value == right->value &&
+               are_mirrors(left->left_child.get(), right->right_child.get()) &&
+               are_mirrors(left->right_child.get(), right->left_child.get());
+    }
+
   public:
-    BinaryTreeNode<T>(T value) : value(value) {}
+    explicit BinaryTreeNode(T value) : value(value) {}
 
     BinaryTreeNode(BinaryTreeNode const &) = delete;
     BinaryTreeNode &operator=(BinaryTreeNode const &) = delete;
@@ -46,74 +115,281 @@ template <typename T> class BinaryTreeNode {
     void insert(T new_value) {
         if (new_value <= value) {
             if (left_child != nullptr) {
-                return left_child->insert(new_value);
+                left_child->insert(new_value);
             } else {
                 left_child.reset(new BinaryTreeNode<T>(new_value, this));
             }
         } else {
             if (right_child != nullptr) {
-                return right_child->insert(new_value);
+                right_child->insert(new_value);
             } else {
                 right_child.reset(new BinaryTreeNode<T>(new_value, this));
             }
         }
     }
 
-    vector<T> get_sorted_values() const {
-        vector<T> buf;
+    size_t count_nodes() const {
+        return 1 + (left_child ? left_child->count_nodes() : 0) +
+               (right_child ? right_child->count_nodes() : 0);
+    }
 
-        BinaryTreeNode<T> const *current = this;
-        BinaryTreeNode<T> const *prev = nullptr;
+    size_t height() const {
+        return 1 + std::max(
+                       left_child ? left_child->height() : 0,
+                       right_child ? right_child->height() : 0
+                   );
+    }
 
-        while (current != nullptr) {
-            BinaryTreeNode<T> const *next;
-
-            if (prev == current->get_parent()) {
-                if (current->get_left_child() != nullptr) {
-                    next = current->get_left_child();
-                } else {
-                    buf.push_back(current->get_value());
-
-                    if (current->get_right_child() != nullptr) {
-                        next = current->get_right_child();
-                    } else {
-                        next = current->get_parent();
-                    }
-                }
-            } else if (prev == current->get_left_child()) {
-                buf.push_back(current->get_value());
-
-                if (current->get_right_child() != nullptr) {
-                    next = current->get_right_child();
-                } else {
-                    next = current->get_parent();
-                }
-            } else {
-                next = current->get_parent();
-            }
-            prev = current;
-            current = next;
+    size_t count_leaves() const {
+        if (is_leaf()) {
+            return 1;
         }
 
-        return buf;
+        return (left_child ? left_child->count_leaves() : 0) +
+               (right_child ? right_child->count_leaves() : 0);
     }
-};
 
-template <typename T> class BinaryTree {
-  private:
-    std::unique_ptr<BinaryTreeNode<T>> root;
+    size_t count_value(T const &target) const {
+        return static_cast<size_t>(value == target) +
+               (left_child ? left_child->count_value(target) : 0) +
+               (right_child ? right_child->count_value(target) : 0);
+    }
 
-  public:
+    T sum() const {
+        return value + (left_child ? left_child->sum() : T{}) +
+               (right_child ? right_child->sum() : T{});
+    }
+
+    T product_of_multiples_of_3() const {
+        T product =
+            (left_child ? left_child->product_of_multiples_of_3() : 1) *
+            (right_child ? right_child->product_of_multiples_of_3() : 1);
+
+        return value % 3 == 0 ? value * product : product;
+    }
+
+    T const &max_value() const {
+        T const *maximum = &value;
+
+        if (left_child != nullptr && *maximum < left_child->max_value()) {
+            maximum = &left_child->max_value();
+        }
+
+        if (right_child != nullptr && *maximum < right_child->max_value()) {
+            maximum = &right_child->max_value();
+        }
+
+        return *maximum;
+    }
+
+    size_t max_frequency() const {
+        vector<T> values = preorder();
+        std::sort(values.begin(), values.end());
+
+        size_t maximum = 0;
+        size_t current_frequency = 0;
+
+        for (size_t i = 0; i < values.size(); ++i) {
+            if (i == 0 || !(values[i] == values[i - 1])) {
+                current_frequency = 1;
+            } else {
+                ++current_frequency;
+            }
+
+            maximum = std::max(maximum, current_frequency);
+        }
+        return maximum;
+    }
+
+    bool is_symmetric() const {
+        return are_mirrors(left_child.get(), right_child.get());
+    }
+
+    bool is_bst() const {
+        auto check = [](auto &&self,
+                        BinaryTreeNode<T> const *node,
+                        T const *lower,
+                        bool lower_inclusive,
+                        T const *upper,
+                        bool upper_inclusive) -> bool {
+            if (node == nullptr) {
+                return true;
+            }
+
+            if (lower != nullptr &&
+                (node->value < *lower ||
+                 (!lower_inclusive && !(*lower < node->value)))) {
+                return false;
+            }
+
+            if (upper != nullptr &&
+                (*upper < node->value ||
+                 (!upper_inclusive && !(node->value < *upper)))) {
+                return false;
+            }
+
+            return self(
+                       self,
+                       node->left_child.get(),
+                       lower,
+                       lower_inclusive,
+                       &node->value,
+                       true
+                   ) &&
+                   self(
+                       self,
+                       node->right_child.get(),
+                       &node->value,
+                       false,
+                       upper,
+                       upper_inclusive
+                   );
+        };
+        return check(check, this, nullptr, false, nullptr, false);
+    }
+
+    vector<T> get_leaf_values() const {
+        vector<T> values;
+        append_leaves(this, values);
+        return values;
+    }
+
+    vector<T> preorder() const {
+        vector<T> values;
+        values.reserve(count_nodes());
+        append_preorder(this, values);
+        return values;
+    }
+
+    vector<T> inorder() const {
+        vector<T> values;
+        values.reserve(count_nodes());
+        append_inorder(this, values);
+        return values;
+    }
+
+    vector<T> postorder() const {
+        vector<T> values;
+        values.reserve(count_nodes());
+        append_postorder(this, values);
+        return values;
+    }
+
+    vector<T> get_sorted_values() const { return inorder(); }
+
+    vector<T> level_maximums() const {
+        vector<T> maximums;
+        std::queue<BinaryTreeNode<T> const *> nodes;
+        nodes.push(this);
+
+        while (!nodes.empty()) {
+            size_t level_size = nodes.size();
+            T maximum = nodes.front()->value;
+
+            for (size_t i = 0; i < level_size; ++i) {
+                BinaryTreeNode<T> const *node = nodes.front();
+                nodes.pop();
+
+                if (maximum < node->value) {
+                    maximum = node->value;
+                }
+
+                if (node->left_child != nullptr) {
+                    nodes.push(node->left_child.get());
+                }
+
+                if (node->right_child != nullptr) {
+                    nodes.push(node->right_child.get());
+                }
+            }
+
+            maximums.push_back(maximum);
+        }
+        return maximums;
+    }
+
+    T sum_at_odd_levels(size_t level = 1) const {
+        return (level % 2 == 1 ? value : T{}) +
+               (left_child ? left_child->sum_at_odd_levels(level + 1) : T{}) +
+               (right_child ? right_child->sum_at_odd_levels(level + 1) : T{});
+    }
+
+    std::vector<T> left_ne_right() const {
+        std::vector<T> result;
+
+        size_t left_count = left_child ? left_child->count_nodes() : 0;
+        size_t right_count = right_child ? right_child->count_nodes() : 0;
+
+        if (left_count != right_count) {
+            result.push_back(value);
+        }
+
+        if (left_child) {
+            auto left_result = left_child->left_ne_right();
+            result.insert(result.end(), left_result.begin(), left_result.end());
+        }
+
+        if (right_child) {
+            auto right_result = right_child->left_ne_right();
+            result.insert(
+                result.end(), right_result.begin(), right_result.end()
+            );
+        }
+        return result;
+    }
+
+    std::vector<T> height_left_ne_right() const {
+        std::vector<T> result;
+
+        size_t left_height = left_child ? left_child->height() : 0;
+        size_t right_height = right_child ? right_child->height() : 0;
+
+        if (left_height != right_height) {
+            result.push_back(value);
+        }
+
+        if (left_child) {
+            auto left_result = left_child->left_ne_right();
+            result.insert(result.end(), left_result.begin(), left_result.end());
+        }
+
+        if (right_child) {
+            auto right_result = right_child->left_ne_right();
+            result.insert(
+                result.end(), right_result.begin(), right_result.end()
+            );
+        }
+        return result;
+    }
 };
 
 int main() {
+    // построение бинарного дерева
     std::random_device rd;
     std::uniform_int_distribution<int> dist(FLOOR, CEILING);
 
-    BinaryTreeNode<int> root(dist(rd));
+    BinaryTreeNode<int> bin_tree(dist(rd));
     for (size_t i = 0; i < NODE_AMOUNT - 1; i++) {
-        root.insert(dist(rd));
+        bin_tree.insert(dist(rd));
     }
-
-    println("{}", root.get_sorted_values());
+    // построение бинарного дерева
+    println(
+        "1. Построено бинарное дерево. Симметричный обход: {}",
+        bin_tree.inorder()
+    );
+    println("2. Сумма элементов: {}", bin_tree.sum());
+    println(
+        "3. Произведение эл-тов, кратных 3: {}",
+        bin_tree.product_of_multiples_of_3()
+    );
+    println(
+        "4. Вершины, у которых количество потомков в левом поддереве "
+        "не равно количеству потомков в правом поддереве: {}",
+        bin_tree.left_ne_right()
+    );
+    println(
+        "5. Вершины, для которых высота левого поддерева "
+        "не равна высоте правого поддерева: {}",
+        bin_tree.height_left_ne_right()
+    );
 }
