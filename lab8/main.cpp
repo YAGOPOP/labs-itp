@@ -215,6 +215,58 @@ template <typename T> class BinaryTreeNode {
         return result;
     }
 
+    static size_t remove_single_child_nodes_core(
+        std::unique_ptr<BinaryTreeNode<T>> &node,
+        BinaryTreeNode<T> *parent
+    ) {
+        if (node == nullptr) {
+            return 0;
+        }
+
+        // Сначала обрабатываем левое и правое поддеревья
+        size_t removed =
+            remove_single_child_nodes_core(node->left_child, node.get()) +
+            remove_single_child_nodes_core(node->right_child, node.get());
+
+        // Проверяем, есть ли только один потомок
+        if ((node->left_child == nullptr) != (node->right_child == nullptr)) {
+
+            // Получаем единственного потомка
+            auto child = node->left_child != nullptr
+                             ? std::move(node->left_child)
+                             : std::move(node->right_child);
+
+            // Переподключаем потомка к родителю удаляемой вершины
+            child->parent = parent;
+
+            // Ставим потомка на место удаляемой вершины
+            node = std::move(child);
+
+            ++removed;
+        }
+
+        return removed;
+    }
+
+    static std::unique_ptr<BinaryTreeNode<T>> clone_core(
+        BinaryTreeNode<T> const *node,
+        BinaryTreeNode<T> *parent
+    ) {
+        if (node == nullptr) {
+            return nullptr;
+        }
+
+        auto copy = std::unique_ptr<BinaryTreeNode<T>>(
+            new BinaryTreeNode<T>(node->value, parent)
+        );
+
+        copy->left_child = clone_core(node->left_child.get(), copy.get());
+
+        copy->right_child = clone_core(node->right_child.get(), copy.get());
+
+        return copy;
+    }
+
   public:
     explicit BinaryTreeNode(T value) : value(value) {}
 
@@ -582,6 +634,50 @@ template <typename T> class BinaryTreeNode {
 
         return result;
     }
+
+    size_t make_strict_binary() {
+        size_t removed = remove_single_child_nodes_core(left_child, this) +
+                         remove_single_child_nodes_core(right_child, this);
+
+        if ((left_child == nullptr) != (right_child == nullptr)) {
+
+            auto child = left_child != nullptr ? std::move(left_child)
+                                               : std::move(right_child);
+
+            value = std::move(child->value);
+
+            left_child = std::move(child->left_child);
+            right_child = std::move(child->right_child);
+
+            if (left_child != nullptr) {
+                left_child->parent = this;
+            }
+
+            if (right_child != nullptr) {
+                right_child->parent = this;
+            }
+
+            removed++;
+        }
+
+        return removed;
+    }
+
+    bool is_strict_binary() const {
+        bool has_left = left_child != nullptr;
+        bool has_right = right_child != nullptr;
+
+        if (has_left != has_right) {
+            return false;
+        }
+
+        return (!left_child || left_child->is_strict_binary()) &&
+               (!right_child || right_child->is_strict_binary());
+    }
+
+    std::unique_ptr<BinaryTreeNode<T>> clone() const {
+        return clone_core(this, nullptr);
+    }
 };
 
 void task_13(const BinaryTreeNode<int> &bin_tree) {
@@ -799,4 +895,19 @@ int main() {
         bin_tree.sum_at_odd_levels()
     );
     task_19(bin_tree);
+
+    auto strict_tree = bin_tree.clone();
+
+    size_t removed = strict_tree->make_strict_binary();
+
+    println("\n20. Удаление вершин для получения строго бинарного дерева:");
+    println("    Количество удаленных вершин: {}", removed);
+    println("    Количество оставшихся вершин: {}", strict_tree->count_nodes());
+    println(
+        "    Дерево является строго бинарным: {}",
+        strict_tree->is_strict_binary()
+    );
+
+    println("\n    Полученное дерево:");
+    strict_tree->print_tree();
 }
