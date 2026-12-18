@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <cstddef>
-#include <iostream>
 #include <memory>
 #include <print>
 #include <queue>
@@ -127,9 +126,6 @@ template <typename T> class BinaryTreeNode {
                are_mirrors(left->left_child.get(), right->right_child.get()) &&
                are_mirrors(left->right_child.get(), right->left_child.get());
     }
-
-    // The lower and upper bounds are independently inclusive/exclusive.
-    // This matches insert(): equal keys are placed in the left subtree.
     static bool is_bst_impl(BinaryTreeNode<T> const *node, T const *lower,
                             bool lower_inclusive, T const *upper,
                             bool upper_inclusive) {
@@ -223,8 +219,6 @@ template <typename T> class BinaryTreeNode {
             }
         }
     }
-
-    // Height is measured in nodes: a leaf has height 1.
     size_t count_nodes() const { return count_nodes_impl(this); }
     size_t height() const { return height_impl(this); }
     size_t count_leaves() const { return count_leaves_impl(this); }
@@ -236,8 +230,6 @@ template <typename T> class BinaryTreeNode {
     T sum() const requires std::is_arithmetic_v<T> {
         return sum_impl(this);
     }
-
-    // Returns 1 when the tree contains no multiples of 3 (empty product).
     T product_of_multiples_of_3() const requires std::is_integral_v<T> {
         return product_of_multiples_of_3_impl(this);
     }
@@ -314,8 +306,6 @@ template <typename T> class BinaryTreeNode {
         append_postorder(this, values);
         return values;
     }
-
-    // For a BST, inorder traversal returns the values in sorted order.
     vector<T> get_sorted_values() const { return inorder(); }
 
     vector<T> level_maximums() const {
@@ -349,61 +339,8 @@ template <typename T> class BinaryTreeNode {
 
         return maximums;
     }
-
-    // Levels are 1-based, so the root belongs to level 1.
     T sum_at_odd_levels() const requires std::is_arithmetic_v<T> {
         return sum_at_odd_levels_impl(this, 1);
-    }
-};
-
-template <typename T> class BinaryTree {
-  private:
-    std::unique_ptr<BinaryTreeNode<T>> root;
-
-  public:
-    BinaryTree() = default;
-    explicit BinaryTree(T root_value)
-        : root(std::make_unique<BinaryTreeNode<T>>(root_value)) {}
-
-    BinaryTree(BinaryTree const &) = delete;
-    BinaryTree &operator=(BinaryTree const &) = delete;
-    BinaryTree(BinaryTree &&) noexcept = default;
-    BinaryTree &operator=(BinaryTree &&) noexcept = default;
-
-    bool empty() const { return root == nullptr; }
-
-    BinaryTreeNode<T> *get_root() { return root.get(); }
-    BinaryTreeNode<T> const *get_root() const { return root.get(); }
-
-    void insert(T new_value) {
-        if (root == nullptr) {
-            root = std::make_unique<BinaryTreeNode<T>>(new_value);
-        } else {
-            root->insert(new_value);
-        }
-    }
-
-    size_t count_nodes() const {
-        return root == nullptr ? 0 : root->count_nodes();
-    }
-
-    // Height is measured in nodes; an empty tree has height 0.
-    size_t height() const {
-        return root == nullptr ? 0 : root->height();
-    }
-
-    bool is_bst() const { return root == nullptr || root->is_bst(); }
-
-    vector<T> preorder() const {
-        return root == nullptr ? vector<T>{} : root->preorder();
-    }
-
-    vector<T> inorder() const {
-        return root == nullptr ? vector<T>{} : root->inorder();
-    }
-
-    vector<T> postorder() const {
-        return root == nullptr ? vector<T>{} : root->postorder();
     }
 };
 
@@ -411,10 +348,10 @@ int main() {
     std::random_device rd;
     std::uniform_int_distribution<int> dist(FLOOR, CEILING);
 
-    BinaryTree<int> tree;
-    for (size_t i = 0; i < NODE_AMOUNT; i++) {
-        tree.insert(dist(rd));
+    BinaryTreeNode<int> root(dist(rd));
+    for (size_t i = 0; i < NODE_AMOUNT - 1; i++) {
+        root.insert(dist(rd));
     }
 
-    println("{}", tree.inorder());
+    println("{}", root.inorder());
 }
