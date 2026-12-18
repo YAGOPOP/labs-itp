@@ -14,30 +14,30 @@ constexpr int FLOOR = -15;
 constexpr int CEILING = 78;
 constexpr int X_VALUE = 45;
 
-template <typename T> class BTreeNode {
+template <typename T> class BinaryTreeNode {
   private:
     T value;
-    BTreeNode<T> *parent = nullptr;
+    BinaryTreeNode<T> *parent = nullptr;
 
-    std::unique_ptr<BTreeNode<T>> left_child;
-    std::unique_ptr<BTreeNode<T>> right_child;
+    std::unique_ptr<BinaryTreeNode<T>> left_child;
+    std::unique_ptr<BinaryTreeNode<T>> right_child;
 
-    BTreeNode<T>(T value, BTreeNode<T> *parent)
+    BinaryTreeNode<T>(T value, BinaryTreeNode<T> *parent)
         : value(value), parent(parent) {}
 
   public:
-    BTreeNode<T>(T value) : value(value) {}
+    BinaryTreeNode<T>(T value) : value(value) {}
 
-    BTreeNode(BTreeNode const &) = delete;
-    BTreeNode &operator=(BTreeNode const &) = delete;
-    BTreeNode(BTreeNode &&) = delete;
-    BTreeNode &operator=(BTreeNode &&) = delete;
+    BinaryTreeNode(BinaryTreeNode const &) = delete;
+    BinaryTreeNode &operator=(BinaryTreeNode const &) = delete;
+    BinaryTreeNode(BinaryTreeNode &&) = delete;
+    BinaryTreeNode &operator=(BinaryTreeNode &&) = delete;
 
     T const &get_value() const { return value; }
 
-    BTreeNode<T> *get_parent() const { return parent; }
-    BTreeNode<T> *get_left_child() const { return left_child.get(); }
-    BTreeNode<T> *get_right_child() const { return right_child.get(); }
+    BinaryTreeNode<T> *get_parent() const { return parent; }
+    BinaryTreeNode<T> *get_left_child() const { return left_child.get(); }
+    BinaryTreeNode<T> *get_right_child() const { return right_child.get(); }
 
     bool is_leaf() const {
         return left_child == nullptr && right_child == nullptr;
@@ -48,13 +48,13 @@ template <typename T> class BTreeNode {
             if (left_child != nullptr) {
                 return left_child->insert(new_value);
             } else {
-                left_child.reset(new BTreeNode<T>(new_value, this));
+                left_child.reset(new BinaryTreeNode<T>(new_value, this));
             }
         } else {
             if (right_child != nullptr) {
                 return right_child->insert(new_value);
             } else {
-                right_child.reset(new BTreeNode<T>(new_value, this));
+                right_child.reset(new BinaryTreeNode<T>(new_value, this));
             }
         }
     }
@@ -62,11 +62,11 @@ template <typename T> class BTreeNode {
     vector<T> get_sorted_values() const {
         vector<T> buf;
 
-        BTreeNode<T> const *current = this;
-        BTreeNode<T> const *prev = nullptr;
+        BinaryTreeNode<T> const *current = this;
+        BinaryTreeNode<T> const *prev = nullptr;
 
         while (current != nullptr) {
-            BTreeNode<T> const *next;
+            BinaryTreeNode<T> const *next;
 
             if (prev == current->get_parent()) {
                 if (current->get_left_child() != nullptr) {
@@ -99,9 +99,9 @@ template <typename T> class BTreeNode {
     }
 };
 
-template <typename T> class BTree {
+template <typename T> class BinaryTree {
   private:
-    std::unique_ptr<BTreeNode<T>> root;
+    std::unique_ptr<BinaryTreeNode<T>> root;
 
   public:
 };
@@ -110,7 +110,7 @@ int main() {
     std::random_device rd;
     std::uniform_int_distribution<int> dist(FLOOR, CEILING);
 
-    BTreeNode<int> root(dist(rd));
+    BinaryTreeNode<int> root(dist(rd));
     for (size_t i = 0; i < NODE_AMOUNT - 1; i++) {
         root.insert(dist(rd));
     }
