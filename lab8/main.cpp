@@ -316,6 +316,30 @@ template <typename T> class BinaryTreeNode {
                (left_child ? left_child->sum_at_odd_levels(level + 1) : T{}) +
                (right_child ? right_child->sum_at_odd_levels(level + 1) : T{});
     }
+
+    std::vector<T> left_ne_right() const {
+        std::vector<T> result;
+
+        size_t left_count = left_child ? left_child->count_nodes() : 0;
+        size_t right_count = right_child ? right_child->count_nodes() : 0;
+
+        if (left_count != right_count) {
+            result.push_back(value);
+        }
+
+        if (left_child) {
+            auto left_result = left_child->left_ne_right();
+            result.insert(result.end(), left_result.begin(), left_result.end());
+        }
+
+        if (right_child) {
+            auto right_result = right_child->left_ne_right();
+            result.insert(
+                result.end(), right_result.begin(), right_result.end()
+            );
+        }
+        return result;
+    }
 };
 
 int main() {
@@ -328,10 +352,19 @@ int main() {
         bin_tree.insert(dist(rd));
     }
     // построение бинарного дерева
-    println("1. Построено бинарное дерево. Симметричный обход: {}", bin_tree.inorder());
+    println(
+        "1. Построено бинарное дерево. Симметричный обход: {}",
+        bin_tree.inorder()
+    );
     println("2. Сумма элементов: {}", bin_tree.sum());
-    println("3. Произведение эл-тов, кратных 3: {}", bin_tree.product_of_multiples_of_3());
-    // println("3. Вершины, у которых количество потомков в левом поддереве не равно количеству потомков в правом поддереве: {}", bin_tree());
-
-
+    println(
+        "3. Произведение эл-тов, кратных 3: {}",
+        bin_tree.product_of_multiples_of_3()
+    );
+    println(
+        "4. Вершины, у которых количество потомков в левом поддереве "
+        "не равно количеству потомков в правом поддереве: {}",
+        bin_tree.left_ne_right()
+    );
+    println("5. Сумма элементов: {}", bin_tree.sum());
 }
