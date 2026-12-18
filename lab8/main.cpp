@@ -118,6 +118,21 @@ template <typename T> class BinaryTreeNode {
         return false;
     }
 
+    bool is_bst_core(const T *min_value, const T *max_value) const {
+        if (min_value != nullptr && value <= *min_value) {
+            return false;
+        }
+
+        if (max_value != nullptr && value > *max_value) {
+            return false;
+        }
+
+        return (left_child == nullptr ||
+                left_child->is_bst_core(min_value, &value)) &&
+               (right_child == nullptr ||
+                right_child->is_bst_core(&value, max_value));
+    }
+
   public:
     explicit BinaryTreeNode(T value) : value(value) {}
 
@@ -210,48 +225,7 @@ template <typename T> class BinaryTreeNode {
         return are_mirrors(left_child.get(), right_child.get());
     }
 
-    bool is_bst() const {
-        auto check = [](auto &&self,
-                        BinaryTreeNode<T> const *node,
-                        T const *lower,
-                        bool lower_inclusive,
-                        T const *upper,
-                        bool upper_inclusive) -> bool {
-            if (node == nullptr) {
-                return true;
-            }
-
-            if (lower != nullptr &&
-                (node->value < *lower ||
-                 (!lower_inclusive && !(*lower < node->value)))) {
-                return false;
-            }
-
-            if (upper != nullptr &&
-                (*upper < node->value ||
-                 (!upper_inclusive && !(node->value < *upper)))) {
-                return false;
-            }
-
-            return self(
-                       self,
-                       node->left_child.get(),
-                       lower,
-                       lower_inclusive,
-                       &node->value,
-                       true
-                   ) &&
-                   self(
-                       self,
-                       node->right_child.get(),
-                       &node->value,
-                       false,
-                       upper,
-                       upper_inclusive
-                   );
-        };
-        return check(check, this, nullptr, false, nullptr, false);
-    }
+    bool is_bst() const { return is_bst_core(nullptr, nullptr); }
 
     vector<T> get_leaf_values() const {
         vector<T> values;
@@ -448,4 +422,5 @@ int main() {
     );
     println("10. Является симметричным: {}", bin_tree.is_symmetric());
     println("11. Является деревом поиска: {}", bin_tree.is_bst());
+    println("12. Листья в порядке возрастания: {}", bin_tree.get_leaf_values());
 }
