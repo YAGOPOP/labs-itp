@@ -361,6 +361,18 @@ template <typename T> class BinaryTreeNode {
         }
         return result;
     }
+
+    void print_tree(size_t depth = 0) const {
+        if (right_child != nullptr) {
+            right_child->print_tree(depth + 1);
+        }
+
+        std::println("{}{}", std::string(depth * 4, ' '), value);
+
+        if (left_child != nullptr) {
+            left_child->print_tree(depth + 1);
+        }
+    }
 };
 
 int main() {
@@ -374,9 +386,11 @@ int main() {
     }
     // построение бинарного дерева
     println(
-        "1. Построено бинарное дерево. Симметричный обход: {}",
-        bin_tree.inorder()
+        "1. Построено бинарное дерево."
+        "\n"
     );
+    bin_tree.print_tree();
+
     println("2. Сумма элементов: {}", bin_tree.sum());
     println(
         "3. Произведение эл-тов, кратных 3: {}",
