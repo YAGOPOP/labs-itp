@@ -963,7 +963,7 @@ public:
         root = std::move(level.front());
     }
 
-    void print() const {
+    void print_tree() const {
         if (root == nullptr) {
             println("    B+ дерево пусто.");
             return;
@@ -1124,5 +1124,5 @@ int main() {
     println("\n22. Построение B+ дерева порядка {}:", BIN_PLUS_TREE_M);
     BPlusTree b_plus_tree;
     b_plus_tree.build(values);
-    b_plus_tree.print();
+    b_plus_tree.print_tree();
 }
