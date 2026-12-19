@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "red_black_tree.hpp"
 #include <bits/types/sigset_t.h>
 #include <cstddef>
 #include <memory>
@@ -1125,4 +1126,14 @@ int main() {
     BPlusTree b_plus_tree;
     b_plus_tree.build(values);
     b_plus_tree.print_tree();
+
+    println("\n23. Демонстрация красно-чёрного дерева:");
+    RedBlackTree<int> red_black_tree;
+
+    for (int value : values) {
+        red_black_tree.insert(value);
+    }
+
+    println("    Количество узлов: {}", red_black_tree.size());
+    red_black_tree.print_tree();
 }
