@@ -823,16 +823,200 @@ class BPlusTree {
     struct Node {
         bool is_leaf;
         vector<int> keys;
+        vector<size_t> frequencies;
         vector<unique_ptr<Node>> children;
         Node *next = nullptr;
 
         explicit Node(bool is_leaf) : is_leaf(is_leaf) {}
     };
 
+    static constexpr size_t MAX_KEYS = BIN_PLUS_TREE_M - 1;
+    static constexpr size_t MAX_CHILDREN = BIN_PLUS_TREE_M;
+
     unique_ptr<Node> root;
 
+    /// Равномерно распределяет элементы по группам,
+    /// не превышая заданное максимальное количество.
+    static vector<size_t> make_group_sizes(
+        size_t item_count,
+        size_t max_items
+    ) {
+        size_t group_count = (item_count + max_items - 1) / max_items;
+        vector<size_t> group_sizes(
+            group_count,
+            item_count / group_count
+        );
+
+        for (size_t i = 0; i < item_count % group_count; ++i) {
+            ++group_sizes[i];
+        }
+
+        return group_sizes;
+    }
+
+    /// Возвращает минимальный ключ в поддереве.
+    static int min_key(Node const *node) {
+        while (!node->is_leaf) {
+            node = node->children.front().get();
+        }
+
+        return node->keys.front();
+    }
+
+    static void print_node(Node const &node) {
+        print(node.is_leaf ? "[" : "{");
+
+        for (size_t i = 0; i < node.keys.size(); ++i) {
+            if (i != 0) {
+                print(", ");
+            }
+
+            print("{}", node.keys[i]);
+
+            if (node.is_leaf && node.frequencies[i] > 1) {
+                print(" x{}", node.frequencies[i]);
+            }
+        }
+
+        print(node.is_leaf ? "]" : "}");
+    }
+
 public:
-    // Построение дерева из отсортированных значений
+    /// Строит B+ дерево порядка BIN_PLUS_TREE_M из исходных значений.
+    /// В листьях одинаковые ключи объединяются в запись с частотой.
+    void build(vector<int> const &values) {
+        root.reset();
+
+        if (values.empty()) {
+            return;
+        }
+
+        vector<int> sorted_values = values;
+        std::sort(sorted_values.begin(), sorted_values.end());
+
+        // Объединяем одинаковые значения, сохраняя количество повторений.
+        vector<int> unique_keys;
+        vector<size_t> frequencies;
+
+        for (int value : sorted_values) {
+            if (unique_keys.empty() || unique_keys.back() != value) {
+                unique_keys.push_back(value);
+                frequencies.push_back(1);
+            } else {
+                ++frequencies.back();
+            }
+        }
+
+        // Сначала равномерно формируем листья.
+        vector<unique_ptr<Node>> level;
+        size_t offset = 0;
+
+        for (size_t group_size : make_group_sizes(
+                 unique_keys.size(),
+                 MAX_KEYS
+             )) {
+            auto leaf = std::make_unique<Node>(true);
+
+            for (size_t i = 0; i < group_size; ++i) {
+                leaf->keys.push_back(unique_keys[offset + i]);
+                leaf->frequencies.push_back(frequencies[offset + i]);
+            }
+
+            // Связываем листья в отсортированном порядке.
+            if (!level.empty()) {
+                level.back()->next = leaf.get();
+            }
+
+            level.push_back(std::move(leaf));
+            offset += group_size;
+        }
+
+        // Строим внутренние уровни снизу вверх.
+        while (level.size() > 1) {
+            vector<unique_ptr<Node>> parents;
+            offset = 0;
+
+            for (size_t group_size : make_group_sizes(
+                     level.size(),
+                     MAX_CHILDREN
+                 )) {
+                auto parent = std::make_unique<Node>(false);
+
+                for (size_t i = 0; i < group_size; ++i) {
+                    auto &child = level[offset + i];
+
+                    // Ключ-разделитель равен минимуму правого поддерева.
+                    if (i != 0) {
+                        parent->keys.push_back(min_key(child.get()));
+                    }
+
+                    parent->children.push_back(std::move(child));
+                }
+
+                parents.push_back(std::move(parent));
+                offset += group_size;
+            }
+
+            level = std::move(parents);
+        }
+
+        root = std::move(level.front());
+    }
+
+    void print() const {
+        if (root == nullptr) {
+            println("    B+ дерево пусто.");
+            return;
+        }
+
+        // Печать дерева по уровням.
+        std::queue<Node const *> nodes;
+        nodes.push(root.get());
+
+        size_t level = 1;
+
+        while (!nodes.empty()) {
+            size_t level_size = nodes.size();
+
+            print("    Уровень {}: ", level);
+
+            for (size_t i = 0; i < level_size; ++i) {
+                Node const *node = nodes.front();
+                nodes.pop();
+
+                print_node(*node);
+                print("  ");
+
+                for (auto const &child : node->children) {
+                    nodes.push(child.get());
+                }
+            }
+
+            println();
+            ++level;
+        }
+
+        // Дополнительно показываем цепочку связанных листьев.
+        Node const *leaf = root.get();
+
+        while (!leaf->is_leaf) {
+            leaf = leaf->children.front().get();
+        }
+
+        print("    Цепочка листьев: ");
+
+        while (leaf != nullptr) {
+            print_node(*leaf);
+
+            if (leaf->next != nullptr) {
+                print(" -> ");
+            }
+
+            leaf = leaf->next;
+        }
+
+        println();
+    }
 };
 
 int main() {
@@ -935,6 +1119,10 @@ int main() {
     println("21. б) Постфиксный обход: {}", bin_tree.postorder());
     println("21. в) Префиксный обход: {}", bin_tree.preorder());
 
-    auto values = bin_tree.inorder();
+    auto values = bin_tree.get_sorted_values();
 
+    println("\\n22. Построение B+ дерева порядка {}:", BIN_PLUS_TREE_M);
+    BPlusTree b_plus_tree;
+    b_plus_tree.build(values);
+    b_plus_tree.print();
 }
