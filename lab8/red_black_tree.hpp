@@ -16,7 +16,7 @@ class RedBlackTree {
 
     struct Node {
         T value;
-        size_t occurrences = 1;
+        std::size_t occurrences = 1;
         Color color = Color::Red;
         Node *parent = nullptr;
         Node *left = nullptr;
@@ -27,7 +27,7 @@ class RedBlackTree {
     };
 
     Node *root = nullptr;
-    size_t value_count = 0;
+    std::size_t value_count = 0;
 
     static Color color_of(Node const *node) {
         return node == nullptr ? Color::Black : node->color;
@@ -128,7 +128,7 @@ class RedBlackTree {
         root->color = Color::Black;
     }
 
-    static void print_subtree(Node const *node, size_t depth) {
+    static void print_subtree(Node const *node, std::size_t depth) {
         if (node == nullptr) {
             return;
         }
@@ -216,7 +216,7 @@ class RedBlackTree {
         print_subtree(root, 0);
     }
 
-    size_t size() const {
+    std::size_t size() const {
         return value_count;
     }
 
