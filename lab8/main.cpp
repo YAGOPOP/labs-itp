@@ -367,6 +367,7 @@ template <typename T> class BinaryTreeNode {
         return values;
     }
 
+    /// Префиксный (прямой)
     vector<T> preorder() const {
         vector<T> values;
         values.reserve(count_nodes());
@@ -374,6 +375,7 @@ template <typename T> class BinaryTreeNode {
         return values;
     }
 
+    /// Инфиксный (симметричный)
     vector<T> inorder() const {
         vector<T> values;
         values.reserve(count_nodes());
@@ -381,6 +383,7 @@ template <typename T> class BinaryTreeNode {
         return values;
     }
 
+    /// Постфиксный (обратный)
     vector<T> postorder() const {
         vector<T> values;
         values.reserve(count_nodes());
@@ -907,7 +910,11 @@ int main() {
         "    Дерево является строго бинарным: {}",
         strict_tree->is_strict_binary()
     );
-
     println("\n    Полученное дерево:");
     strict_tree->print_tree();
+    println();
+
+    println("21. a) Инфиксный обход: {}", bin_tree.inorder());
+    println("21. б) Постфиксный обход: {}", bin_tree.postorder());
+    println("21. в) Префиксный обход: {}", bin_tree.preorder());
 }
