@@ -1119,7 +1119,7 @@ int main() {
     println("21. б) Постфиксный обход: {}", bin_tree.postorder());
     println("21. в) Префиксный обход: {}", bin_tree.preorder());
 
-    auto values = bin_tree.get_sorted_values();
+    auto values = bin_tree.inorder();
 
     println("\\n22. Построение B+ дерева порядка {}:", BIN_PLUS_TREE_M);
     BPlusTree b_plus_tree;
