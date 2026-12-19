@@ -15,10 +15,10 @@
 using std::print;
 using std::println;
 using std::string;
+using std::unique_ptr;
 using std::unordered_map;
 using std::unordered_set;
 using std::vector;
-using std::unique_ptr;
 
 constexpr size_t NODE_AMOUNT = 35;
 constexpr int FLOOR = -15;
@@ -844,10 +844,7 @@ class BPlusTree {
         size_t max_items
     ) {
         size_t group_count = (item_count + max_items - 1) / max_items;
-        vector<size_t> group_sizes(
-            group_count,
-            item_count / group_count
-        );
+        vector<size_t> group_sizes(group_count, item_count / group_count);
 
         for (size_t i = 0; i < item_count % group_count; ++i) {
             ++group_sizes[i];
@@ -883,7 +880,7 @@ class BPlusTree {
         print("{}", node.is_leaf ? "]" : "}");
     }
 
-public:
+  public:
     /// Строит B+ дерево порядка BIN_PLUS_TREE_M из исходных значений.
     /// В листьях одинаковые ключи объединяются в запись с частотой.
     void build(vector<int> const &values) {
@@ -913,10 +910,8 @@ public:
         vector<unique_ptr<Node>> level;
         size_t offset = 0;
 
-        for (size_t group_size : make_group_sizes(
-                 unique_keys.size(),
-                 MAX_KEYS
-             )) {
+        for (size_t group_size :
+             make_group_sizes(unique_keys.size(), MAX_KEYS)) {
             auto leaf = std::make_unique<Node>(true);
 
             for (size_t i = 0; i < group_size; ++i) {
@@ -938,10 +933,8 @@ public:
             vector<unique_ptr<Node>> parents;
             offset = 0;
 
-            for (size_t group_size : make_group_sizes(
-                     level.size(),
-                     MAX_CHILDREN
-                 )) {
+            for (size_t group_size :
+                 make_group_sizes(level.size(), MAX_CHILDREN)) {
                 auto parent = std::make_unique<Node>(false);
 
                 for (size_t i = 0; i < group_size; ++i) {

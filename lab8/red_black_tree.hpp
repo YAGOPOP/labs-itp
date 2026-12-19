@@ -6,13 +6,9 @@
 
 /// Красно-чёрное бинарное дерево поиска.
 /// Повторяющиеся ключи допускаются.
-template <typename T>
-class RedBlackTree {
+template <typename T> class RedBlackTree {
   private:
-    enum class Color {
-        Red,
-        Black
-    };
+    enum class Color { Red, Black };
 
     struct Node {
         T value;
@@ -138,7 +134,7 @@ class RedBlackTree {
 
         std::println(
             "{}{}({}{})",
-            std::string(depth * 4U, ' '),
+            std::string(depth * 4U + 1U, ' '),
             node->color == Color::Red ? "R" : "B",
             node->value,
             node->occurrences > 1
@@ -162,9 +158,7 @@ class RedBlackTree {
   public:
     RedBlackTree() = default;
 
-    ~RedBlackTree() {
-        destroy_subtree(root);
-    }
+    ~RedBlackTree() { destroy_subtree(root); }
 
     RedBlackTree(RedBlackTree const &) = delete;
     RedBlackTree &operator=(RedBlackTree const &) = delete;
@@ -176,9 +170,6 @@ class RedBlackTree {
         Node *parent = nullptr;
         Node *current = root;
 
-        // Находим место вставки как в обычном бинарном дереве поиска.
-        // Повторные ключи учитываем в счётчике существующего узла:
-        // так повороты не нарушают правило упорядочивания ключей.
         while (current != nullptr) {
             parent = current;
 
@@ -216,11 +207,7 @@ class RedBlackTree {
         print_subtree(root, 0);
     }
 
-    std::size_t size() const {
-        return value_count;
-    }
+    std::size_t size() const { return value_count; }
 
-    bool empty() const {
-        return root == nullptr;
-    }
+    bool empty() const { return root == nullptr; }
 };
