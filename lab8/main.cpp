@@ -864,7 +864,7 @@ class BPlusTree {
     }
 
     static void print_node(Node const &node) {
-        print(node.is_leaf ? "[" : "{");
+        print("{}", node.is_leaf ? "[" : "{");
 
         for (size_t i = 0; i < node.keys.size(); ++i) {
             if (i != 0) {
@@ -878,7 +878,7 @@ class BPlusTree {
             }
         }
 
-        print(node.is_leaf ? "]" : "}");
+        print("{}", node.is_leaf ? "]" : "}");
     }
 
 public:
@@ -1121,7 +1121,7 @@ int main() {
 
     auto values = bin_tree.inorder();
 
-    println("\\n22. Построение B+ дерева порядка {}:", BIN_PLUS_TREE_M);
+    println("\n22. Построение B+ дерева порядка {}:", BIN_PLUS_TREE_M);
     BPlusTree b_plus_tree;
     b_plus_tree.build(values);
     b_plus_tree.print();
