@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <bits/types/sigset_t.h>
 #include <cstddef>
 #include <memory>
 #include <print>
@@ -15,19 +16,21 @@ using std::string;
 using std::unordered_map;
 using std::unordered_set;
 using std::vector;
+using std::unique_ptr;
 
 constexpr size_t NODE_AMOUNT = 35;
 constexpr int FLOOR = -15;
 constexpr int CEILING = 78;
 constexpr int X_VALUE = 45;
+constexpr size_t BIN_PLUS_TREE_M = 12;
 
 template <typename T> class BinaryTreeNode {
   private:
     T value;
     BinaryTreeNode<T> *parent = nullptr;
 
-    std::unique_ptr<BinaryTreeNode<T>> left_child;
-    std::unique_ptr<BinaryTreeNode<T>> right_child;
+    unique_ptr<BinaryTreeNode<T>> left_child;
+    unique_ptr<BinaryTreeNode<T>> right_child;
 
     BinaryTreeNode<T>(T value, BinaryTreeNode<T> *parent)
         : value(value), parent(parent) {}
@@ -133,7 +136,7 @@ template <typename T> class BinaryTreeNode {
                 right_child->is_bst_core(&value, max_value));
     }
 
-    static std::unique_ptr<BinaryTreeNode<T>> build_ideal_core(
+    static unique_ptr<BinaryTreeNode<T>> build_ideal_core(
         const vector<T> &values,
         size_t begin,
         size_t end,
@@ -145,7 +148,7 @@ template <typename T> class BinaryTreeNode {
 
         size_t middle = begin + (end - begin) / 2;
 
-        auto node = std::unique_ptr<BinaryTreeNode<T>>(
+        auto node = unique_ptr<BinaryTreeNode<T>>(
             new BinaryTreeNode<T>(values[middle], parent)
         );
 
@@ -216,7 +219,7 @@ template <typename T> class BinaryTreeNode {
     }
 
     static size_t remove_single_child_nodes_core(
-        std::unique_ptr<BinaryTreeNode<T>> &node,
+        unique_ptr<BinaryTreeNode<T>> &node,
         BinaryTreeNode<T> *parent
     ) {
         if (node == nullptr) {
@@ -248,7 +251,7 @@ template <typename T> class BinaryTreeNode {
         return removed;
     }
 
-    static std::unique_ptr<BinaryTreeNode<T>> clone_core(
+    static unique_ptr<BinaryTreeNode<T>> clone_core(
         BinaryTreeNode<T> const *node,
         BinaryTreeNode<T> *parent
     ) {
@@ -256,7 +259,7 @@ template <typename T> class BinaryTreeNode {
             return nullptr;
         }
 
-        auto copy = std::unique_ptr<BinaryTreeNode<T>>(
+        auto copy = unique_ptr<BinaryTreeNode<T>>(
             new BinaryTreeNode<T>(node->value, parent)
         );
 
@@ -391,8 +394,6 @@ template <typename T> class BinaryTreeNode {
         return values;
     }
 
-    vector<T> get_sorted_values() const { return inorder(); }
-
     vector<T> level_maximums() const {
         vector<T> maximums;
         std::queue<BinaryTreeNode<T> const *> nodes;
@@ -508,7 +509,7 @@ template <typename T> class BinaryTreeNode {
         return max_count;
     }
 
-    static std::unique_ptr<BinaryTreeNode<T>> from_sorted_values(
+    static unique_ptr<BinaryTreeNode<T>> from_sorted_values(
         const vector<T> &values
     ) {
         return build_ideal_core(values, 0, values.size(), nullptr);
@@ -678,7 +679,7 @@ template <typename T> class BinaryTreeNode {
                (!right_child || right_child->is_strict_binary());
     }
 
-    std::unique_ptr<BinaryTreeNode<T>> clone() const {
+    unique_ptr<BinaryTreeNode<T>> clone() const {
         return clone_core(this, nullptr);
     }
 };
@@ -818,6 +819,22 @@ void task_19(BinaryTreeNode<int> const &bin_tree) {
     print_leaf_paths(result.maximum_paths);
 }
 
+class BPlusTree {
+    struct Node {
+        bool is_leaf;
+        vector<int> keys;
+        vector<unique_ptr<Node>> children;
+        Node *next = nullptr;
+
+        explicit Node(bool is_leaf) : is_leaf(is_leaf) {}
+    };
+
+    unique_ptr<Node> root;
+
+public:
+    // Построение дерева из отсортированных значений
+};
+
 int main() {
     // построение бинарного дерева
     std::random_device rd;
@@ -917,4 +934,7 @@ int main() {
     println("21. a) Инфиксный обход: {}", bin_tree.inorder());
     println("21. б) Постфиксный обход: {}", bin_tree.postorder());
     println("21. в) Префиксный обход: {}", bin_tree.preorder());
+
+    auto values = bin_tree.inorder();
+
 }
