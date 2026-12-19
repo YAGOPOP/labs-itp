@@ -16,6 +16,7 @@ class RedBlackTree {
 
     struct Node {
         T value;
+        size_t occurrences = 1;
         Color color = Color::Red;
         Node *parent = nullptr;
         Node *left = nullptr;
@@ -26,7 +27,7 @@ class RedBlackTree {
     };
 
     Node *root = nullptr;
-    size_t node_count = 0;
+    size_t value_count = 0;
 
     static Color color_of(Node const *node) {
         return node == nullptr ? Color::Black : node->color;
@@ -136,10 +137,13 @@ class RedBlackTree {
         print_subtree(node->right, depth + 1);
 
         std::println(
-            "{}{}({})",
+            "{}{}({}{})",
             std::string(depth * 4U, ' '),
             node->color == Color::Red ? "R" : "B",
-            node->value
+            node->value,
+            node->occurrences > 1
+                ? std::string(" x") + std::to_string(node->occurrences)
+                : std::string{}
         );
 
         print_subtree(node->left, depth + 1);
@@ -173,9 +177,17 @@ class RedBlackTree {
         Node *current = root;
 
         // Находим место вставки как в обычном бинарном дереве поиска.
-        // Равные ключи первоначально помещаются вправо.
+        // Повторные ключи учитываем в счётчике существующего узла:
+        // так повороты не нарушают правило упорядочивания ключей.
         while (current != nullptr) {
             parent = current;
+
+            if (value == current->value) {
+                ++current->occurrences;
+                ++value_count;
+                return;
+            }
+
             current = value < current->value ? current->left : current->right;
         }
 
@@ -189,7 +201,7 @@ class RedBlackTree {
             parent->right = new_node;
         }
 
-        ++node_count;
+        ++value_count;
         fix_insert(new_node);
     }
 
@@ -205,7 +217,7 @@ class RedBlackTree {
     }
 
     size_t size() const {
-        return node_count;
+        return value_count;
     }
 
     bool empty() const {
