@@ -1,5 +1,4 @@
 #include <algorithm>
-#include "red_black_tree.hpp"
 #include <bits/types/sigset_t.h>
 #include <cstddef>
 #include <memory>
@@ -10,6 +9,8 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+
+#include "red_black_tree.hpp"
 
 using std::print;
 using std::println;
@@ -1134,6 +1135,6 @@ int main() {
         red_black_tree.insert(value);
     }
 
-    println("    Количество узлов: {}", red_black_tree.size());
+    println("    Количество вставленных элементов: {}", red_black_tree.size());
     red_black_tree.print_tree();
 }
