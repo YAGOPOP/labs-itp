@@ -22,8 +22,8 @@ class RedBlackTree {
         Node *left = nullptr;
         Node *right = nullptr;
 
-        explicit Node(T const &value, Node *parent)
-            : value(value), parent(parent) {}
+        explicit Node(T const &initial_value, Node *parent_node)
+            : value(initial_value), parent(parent_node) {}
     };
 
     Node *root = nullptr;
